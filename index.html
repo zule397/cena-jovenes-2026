@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cena de Jóvenes — LADP Nueva Vida</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b101d;
+      --card-bg: #12192b;
+      --card-border: rgba(218, 178, 96, 0.28);
+      --gold: #e0b861;
+      --gold-soft: rgba(224, 184, 97, 0.14);
+      --text-main: #f5f2eb;
+      --text-muted: #b0b6c6;
+      --btn-secondary: #1b243b;
+      --btn-secondary-hover: #24304d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(224, 184, 97, 0.10), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(110, 142, 251, 0.10), transparent 45%),
+        var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 14px;
+    }
+
+    .ticket {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .ticket-top {
+      padding: 30px 24px 24px;
+      text-align: center;
+      position: relative;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .ministry {
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .event-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.1rem;
+      line-height: 1.1;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .event-title span {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--card-border), transparent);
+      margin: 0 auto 20px;
+      width: 85%;
+    }
+
+    .invite-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .guest-greeting {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      word-break: break-word;
+    }
+
+    .intro-text {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #d6dae6;
+      margin-bottom: 20px;
+    }
+
+    .verse-box {
+      border: 1px solid var(--card-border);
+      background: rgba(224, 184, 97, 0.05);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 22px;
+    }
+
+    .verse-text {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #f3e4c3;
+      margin-bottom: 8px;
+    }
+
+    .verse-ref {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .detail-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .detail-card.full {
+      grid-column: 1 / -1;
+    }
+
+    .detail-icon {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      border-radius: 10px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(224, 184, 97, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .detail-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .detail-value {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+      min-height: 1.1em;
+    }
+
+    /* Corte perforado tipo boleto */
+    .perforation {
+      position: relative;
+      height: 24px;
+      display: flex;
+      align-items: center;
+    }
+
+    .perforation::before {
+      content: '';
+      width: 100%;
+      border-top: 2px dashed rgba(224, 184, 97, 0.28);
+      margin: 0 18px;
+    }
+
+    .notch {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--bg-dark);
+      border: 1px solid var(--card-border);
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .notch.left {
+      left: -12px;
+    }
+
+    .notch.right {
+      right: -12px;
+    }
+
+    /* Talón inferior */
+    .ticket-bottom {
+      padding: 10px 24px 28px;
+      background: rgba(8, 12, 22, 0.35);
+      text-align: center;
+    }
+
+    .stub-header {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .stub-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .rsvp-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      margin-bottom: 4px;
+    }
+
+    .rsvp-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-yes {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #e5bf69, #cf9f3f);
+      color: #151209;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 8px 20px rgba(224, 184, 97, 0.22);
+    }
+
+    .btn-yes:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-option {
+      padding: 12px 10px;
+      border-radius: 12px;
+      background: var(--btn-secondary);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+
+    .btn-option:hover {
+      background: var(--btn-secondary-hover);
+      border-color: var(--card-border);
+    }
+
+    /* Estado confirmado */
+    .result-box {
+      display: none;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 18px 16px;
+    }
+
+    .result-box.visible {
+      display: block;
+    }
+
+    .result-thanks {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .result-status {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .result-desc {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .btn-change {
+      margin-top: 14px;
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--gold);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .btn-change:hover {
+      background: var(--gold-soft);
+    }
+
+    .status-note {
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      min-height: 1em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Audio oculto (suenos.mp3 debe estar en la misma carpeta de GitHub que este index.html) -->
+  <audio id="bgMusic" src="suenos.mp3" preload="auto" autoplay loop></audio>
+
+  <main class="ticket">
+    <section class="ticket-top">
+      <div class="badge">✨ LADP Nueva Vida</div>
+      <div class="ministry">Ministerio de Jóvenes</div>
+      <h1 class="event-title">Cena de <span>Jóvenes</span></h1>
+
+      <div class="divider"></div>
+
+      <div class="invite-label">INVITACIÓN ESPECIAL</div>
+      <h2 class="guest-greeting" id="guestGreeting">¡Hola, Invitado/a!</h2>
+
+      <p class="intro-text">
+        Queremos cerrar este año compartiendo una noche inolvidable entre amigos, buena comida y gratitud. Tu presencia hará que esta velada sea aún más especial.
+      </p>
+
+      <div class="verse-box">
+        <p class="verse-text">“Partían el pan en las casas y comían juntos con alegría y sencillez de corazón.”</p>
+        <div class="verse-ref">— Hechos 2:46</div>
+      </div>
+
+      <div class="details-grid">
+        <div class="detail-card">
+          <div class="detail-icon">📅</div>
+          <div>
+            <div class="detail-label">Fecha</div>
+            <div class="detail-value">Lunes 28 de diciembre</div>
+          </div>
+        </div>
+
+        <div class="detail-card">
+          <div class="detail-icon">🕖</div>
+          <div>
+            <div class="detail-label">Hora</div>
+            <div class="detail-value">7:00 p. m.</div>
+          </div>
+        </div>
+
+        <div class="detail-card full">
+          <div class="detail-icon">📍</div>
+          <div>
+            <div class="detail-label">Lugar</div>
+            <!-- Se llena automáticamente desde EVENT_PLACE en el script -->
+            <div class="detail-value" id="eventPlaceText"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="perforation">
+      <div class="notch left"></div>
+      <div class="notch right"></div>
+    </div>
+
+    <section class="ticket-bottom">
+      <div class="stub-header">
+        <span class="stub-tag">PASE PERSONAL</span>
+      </div>
+
+      <div id="rsvpFormArea">
+        <h3 class="rsvp-title">¿Nos acompañas?</h3>
+        <p class="rsvp-subtitle">Confirma tu asistencia para preparar los platos</p>
+
+        <div class="btn-stack">
+          <button class="btn-yes" data-choice="Sí, ahí estaré 🎉">Sí, ahí estaré 🎉</button>
+          <div class="btn-row">
+            <button class="btn-option" data-choice="Tal vez 🤔">Tal vez 🤔</button>
+            <button class="btn-option" data-choice="No podré asistir 😢">No podré asistir 😢</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-box" id="resultBox">
+        <div class="result-thanks" id="resultThanks"></div>
+        <div class="result-status" id="resultStatus"></div>
+        <div class="result-desc" id="resultDesc"></div>
+        <button class="btn-change" id="changeBtn" style="display:none;">Cambiar respuesta</button>
+      </div>
+
+      <div class="status-note" id="statusNote"></div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURACIÓN PRINCIPAL
+    // =========================================================================
+
+    // AQUÍ ESCRIBE EL LUGAR CUANDO YA ESTÉ DEFINIDO (ej: "Salón El Olivo - Jr. Lima 123")
+    const EVENT_PLACE = "";
+
+    // URL DE TU APLICACIÓN WEB DE GOOGLE APPS SCRIPT (YA INTEGRADA)
+    const GOOGLE_SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzF4J4s32Ce9lN4T2W-3bIK-9vYKspNE9V7mHX8waXJivD3lkZiWrhuNBrGWI7f1wfP/exec";
+
+    // =========================================================================
+    // 2. LECTURA DEL NOMBRE PERSONALIZADO DESDE EL ENLACE (?nombre=TuNombre)
+    // =========================================================================
+    const params = new URLSearchParams(window.location.search);
+    const rawName = params.get("nombre");
+    const guestName = rawName && rawName.trim() !== "" ? rawName.trim() : "Invitado/a";
+
+    document.getElementById("guestGreeting").textContent = `¡Hola, ${guestName}!`;
+    document.getElementById("eventPlaceText").textContent = EVENT_PLACE;
+
+    // =========================================================================
+    // 3. REPRODUCCIÓN AUTOMÁTICA Y OCULTA DE LA MÚSICA (suenos.mp3)
+    // =========================================================================
+    const bgMusic = document.getElementById("bgMusic");
+    bgMusic.volume = 0.85;
+
+    function tryPlayMusic() {
+      const playPromise = bgMusic.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          // Respaldo invisible si el navegador móvil bloquea autoplay sin interacción previa
+          const unlockAudio = () => {
+            bgMusic.play().catch(() => {});
+            document.removeEventListener("click", unlockAudio);
+            document.removeEventListener("touchstart", unlockAudio);
+          };
+          document.addEventListener("click", unlockAudio, { once: true });
+          document.addEventListener("touchstart", unlockAudio, { once: true });
+        });
+      }
+    }
+
+    window.addEventListener("load", tryPlayMusic);
+
+    // =========================================================================
+    // 4. LÓGICA DE CONFIRMACIÓN (RSVP) + GUARDADO EN GOOGLE SHEETS
+    // =========================================================================
+    const storageKey = `ladp_rsvp_${guestName.toLowerCase()}`;
+    const rsvpFormArea = document.getElementById("rsvpFormArea");
+    const resultBox = document.getElementById("resultBox");
+    const resultThanks = document.getElementById("resultThanks");
+    const resultStatus = document.getElementById("resultStatus");
+    const resultDesc = document.getElementById("resultDesc");
+    const changeBtn = document.getElementById("changeBtn");
+    const statusNote = document.getElementById("statusNote");
+    const buttons = document.querySelectorAll("[data-choice]");
+
+    function renderConfirmation(choice) {
+      rsvpFormArea.style.display = "none";
+      resultBox.classList.add("visible");
+      resultThanks.textContent = `¡Gracias, ${guestName}!`;
+      resultStatus.textContent = `¡Ya registramos tu respuesta: ${choice}!`;
+
+      if (choice.startsWith("Sí")) {
+        const placePhrase = EVENT_PLACE ? ` en ${EVENT_PLACE}` : " en ____";
+        resultDesc.textContent = `Tu lugar está reservado. ¡Nos vemos el lunes 28 de diciembre a las 7:00 pm${placePhrase}!`;
+        changeBtn.style.display = "none";
+      } else if (choice.startsWith("Tal vez")) {
+        resultDesc.textContent = "Guardamos tu respuesta provisional. ¡Esperamos que puedas acompañarnos!";
+        changeBtn.style.display = "inline-block";
+      } else {
+        resultDesc.textContent = "Gracias por avisarnos. ¡Te tendremos presente!";
+        changeBtn.style.display = "none";
+      }
+    }
+
+    // Mostrar respuesta previa si ya había contestado en este dispositivo
+    const savedChoice = localStorage.getItem(storageKey);
+    if (savedChoice) {
+      renderConfirmation(savedChoice);
+    }
+
+    // Solo disponible cuando la respuesta guardada es "Tal vez"
+    changeBtn.addEventListener("click", () => {
+      resultBox.classList.remove("visible");
+      rsvpFormArea.style.display = "block";
+      statusNote.textContent = "";
+    });
+
+    async function sendToGoogleSheets(choice) {
+      if (!GOOGLE_SHEETS_WEBAPP_URL) return;
+      try {
+        await fetch(GOOGLE_SHEETS_WEBAPP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nombre: guestName,
+            respuesta: choice
+          })
+        });
+      } catch (err) {
+        console.warn("No se pudo conectar con Google Sheets:", err);
+      }
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const choice = btn.getAttribute("data-choice");
+        buttons.forEach(b => b.disabled = true);
+        statusNote.textContent = "Guardando tu respuesta...";
+
+        await sendToGoogleSheets(choice);
+        localStorage.setItem(storageKey, choice);
+
+        statusNote.textContent = "";
+        buttons.forEach(b => b.disabled = false);
+        renderConfirmation(choice);
+      });
+    });
+  </script>
+</body>
+</html>
