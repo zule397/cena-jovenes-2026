@@ -385,7 +385,7 @@
 <body>
 
   <!-- Audio oculto (suenos.mp3 debe estar en la misma carpeta de GitHub que este index.html) -->
-  <audio id="bgMusic" src="suenos.mp3" preload="auto" autoplay loop></audio>
+  <audio id="bgMusic" src="suenos.mp3" preload="auto" autoplay loop playsinline></audio>
 
   <main class="ticket">
     <section class="ticket-top">
@@ -428,7 +428,6 @@
           <div class="detail-icon">📍</div>
           <div>
             <div class="detail-label">Lugar</div>
-            <!-- Se llena automáticamente desde EVENT_PLACE en el script -->
             <div class="detail-value" id="eventPlaceText"></div>
           </div>
         </div>
@@ -491,28 +490,30 @@
     document.getElementById("eventPlaceText").textContent = EVENT_PLACE;
 
     // =========================================================================
-    // 3. REPRODUCCIÓN AUTOMÁTICA Y OCULTA DE LA MÚSICA (suenos.mp3)
+    // 3. REPRODUCCIÓN AUTOMÁTICA Y DESBLOQUEO PARA CELULARES (suenos.mp3)
     // =========================================================================
     const bgMusic = document.getElementById("bgMusic");
     bgMusic.volume = 0.85;
+    let musicStarted = false;
 
-    function tryPlayMusic() {
-      const playPromise = bgMusic.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          // Respaldo invisible si el navegador móvil bloquea autoplay sin interacción previa
-          const unlockAudio = () => {
-            bgMusic.play().catch(() => {});
-            document.removeEventListener("click", unlockAudio);
-            document.removeEventListener("touchstart", unlockAudio);
-          };
-          document.addEventListener("click", unlockAudio, { once: true });
-          document.addEventListener("touchstart", unlockAudio, { once: true });
-        });
-      }
+    function playAudioSafely() {
+      if (musicStarted) return;
+      bgMusic.play().then(() => {
+        musicStarted = true;
+        ["click", "touchstart", "pointerdown", "scroll"].forEach(evt =>
+          document.removeEventListener(evt, playAudioSafely)
+        );
+      }).catch(() => {
+        // Si el celular bloquea el autoplay, se reintentará al primer toque o scroll
+      });
     }
 
-    window.addEventListener("load", tryPlayMusic);
+    window.addEventListener("load", playAudioSafely);
+    document.addEventListener("DOMContentLoaded", playAudioSafely);
+
+    ["click", "touchstart", "pointerdown", "scroll"].forEach(evt => {
+      document.addEventListener(evt, playAudioSafely, { passive: true });
+    });
 
     // =========================================================================
     // 4. LÓGICA DE CONFIRMACIÓN (RSVP) + GUARDADO EN GOOGLE SHEETS
@@ -546,13 +547,11 @@
       }
     }
 
-    // Mostrar respuesta previa si ya había contestado en este dispositivo
     const savedChoice = localStorage.getItem(storageKey);
     if (savedChoice) {
       renderConfirmation(savedChoice);
     }
 
-    // Solo disponible cuando la respuesta guardada es "Tal vez"
     changeBtn.addEventListener("click", () => {
       resultBox.classList.remove("visible");
       rsvpFormArea.style.display = "block";
