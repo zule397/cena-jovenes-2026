@@ -359,6 +359,23 @@
       color: var(--text-muted);
     }
 
+    .btn-maps {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #e5bf69, #cf9f3f);
+      color: #151209;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.85rem;
+      box-shadow: 0 6px 16px rgba(224, 184, 97, 0.22);
+    }
+
+    .btn-maps:hover {
+      filter: brightness(1.06);
+    }
+
     .btn-change {
       margin-top: 14px;
       background: transparent;
@@ -428,7 +445,7 @@
           <div class="detail-icon">📍</div>
           <div>
             <div class="detail-label">Lugar</div>
-            <div class="detail-value" id="eventPlaceText"></div>
+            <div class="detail-value" id="eventPlaceText">Se revelará al confirmar</div>
           </div>
         </div>
       </div>
@@ -473,9 +490,6 @@
     // 1. CONFIGURACIÓN PRINCIPAL
     // =========================================================================
 
-    // AQUÍ ESCRIBE EL LUGAR CUANDO YA ESTÉ DEFINIDO (ej: "Salón El Olivo - Jr. Lima 123")
-    const EVENT_PLACE = "";
-
     // URL DE TU APLICACIÓN WEB DE GOOGLE APPS SCRIPT (YA INTEGRADA)
     const GOOGLE_SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzF4J4s32Ce9lN4T2W-3bIK-9vYKspNE9V7mHX8waXJivD3lkZiWrhuNBrGWI7f1wfP/exec";
 
@@ -487,7 +501,6 @@
     const guestName = rawName && rawName.trim() !== "" ? rawName.trim() : "Invitado/a";
 
     document.getElementById("guestGreeting").textContent = `¡Hola, ${guestName}!`;
-    document.getElementById("eventPlaceText").textContent = EVENT_PLACE;
 
     // =========================================================================
     // 3. REPRODUCCIÓN AUTOMÁTICA Y DESBLOQUEO PARA CELULARES (suenos.mp3)
@@ -519,6 +532,9 @@
     // 4. LÓGICA DE CONFIRMACIÓN (RSVP) + GUARDADO EN GOOGLE SHEETS
     // =========================================================================
     const storageKey = `ladp_rsvp_${guestName.toLowerCase()}`;
+    const placeKey = `ladp_place_${guestName.toLowerCase()}`;
+    const mapsKey = `ladp_maps_${guestName.toLowerCase()}`;
+
     const rsvpFormArea = document.getElementById("rsvpFormArea");
     const resultBox = document.getElementById("resultBox");
     const resultThanks = document.getElementById("resultThanks");
@@ -527,21 +543,30 @@
     const changeBtn = document.getElementById("changeBtn");
     const statusNote = document.getElementById("statusNote");
     const buttons = document.querySelectorAll("[data-choice]");
+    const eventPlaceText = document.getElementById("eventPlaceText");
 
-    function renderConfirmation(choice) {
+    function renderConfirmation(choice, place, mapsUrl) {
       rsvpFormArea.style.display = "none";
       resultBox.classList.add("visible");
       resultThanks.textContent = `¡Gracias, ${guestName}!`;
       resultStatus.textContent = `¡Ya registramos tu respuesta: ${choice}!`;
 
       if (choice.startsWith("Sí")) {
-        const placePhrase = EVENT_PLACE ? ` en ${EVENT_PLACE}` : " en ____";
-        resultDesc.textContent = `Tu lugar está reservado. ¡Nos vemos el lunes 28 de diciembre a las 7:00 pm${placePhrase}!`;
+        const finalPlace = place || "Ayacucho, Perú";
+        eventPlaceText.textContent = finalPlace;
+
+        let html = `Tu lugar está reservado. ¡Nos vemos el lunes 28 de diciembre a las 7:00 pm en <strong>${finalPlace}</strong>!`;
+        if (mapsUrl) {
+          html += `<br><a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="btn-maps">📍 Abrir en Google Maps</a>`;
+        }
+        resultDesc.innerHTML = html;
         changeBtn.style.display = "none";
       } else if (choice.startsWith("Tal vez")) {
+        eventPlaceText.textContent = "Se revelará al confirmar";
         resultDesc.textContent = "Guardamos tu respuesta provisional. ¡Esperamos que puedas acompañarnos!";
         changeBtn.style.display = "inline-block";
       } else {
+        eventPlaceText.textContent = "Se revelará al confirmar";
         resultDesc.textContent = "Gracias por avisarnos. ¡Te tendremos presente!";
         changeBtn.style.display = "none";
       }
@@ -549,7 +574,11 @@
 
     const savedChoice = localStorage.getItem(storageKey);
     if (savedChoice) {
-      renderConfirmation(savedChoice);
+      renderConfirmation(
+        savedChoice,
+        localStorage.getItem(placeKey),
+        localStorage.getItem(mapsKey)
+      );
     }
 
     changeBtn.addEventListener("click", () => {
@@ -559,19 +588,20 @@
     });
 
     async function sendToGoogleSheets(choice) {
-      if (!GOOGLE_SHEETS_WEBAPP_URL) return;
+      if (!GOOGLE_SHEETS_WEBAPP_URL) return {};
       try {
-        await fetch(GOOGLE_SHEETS_WEBAPP_URL, {
+        const res = await fetch(GOOGLE_SHEETS_WEBAPP_URL, {
           method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             nombre: guestName,
             respuesta: choice
           })
         });
+        return await res.json();
       } catch (err) {
         console.warn("No se pudo conectar con Google Sheets:", err);
+        return {};
       }
     }
 
@@ -581,12 +611,15 @@
         buttons.forEach(b => b.disabled = true);
         statusNote.textContent = "Guardando tu respuesta...";
 
-        await sendToGoogleSheets(choice);
+        const data = await sendToGoogleSheets(choice);
         localStorage.setItem(storageKey, choice);
+
+        if (data.place) localStorage.setItem(placeKey, data.place);
+        if (data.mapsUrl) localStorage.setItem(mapsKey, data.mapsUrl);
 
         statusNote.textContent = "";
         buttons.forEach(b => b.disabled = false);
-        renderConfirmation(choice);
+        renderConfirmation(choice, data.place, data.mapsUrl);
       });
     });
   </script>
